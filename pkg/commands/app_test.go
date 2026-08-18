@@ -352,3 +352,10 @@ func TestFlags(t *testing.T) {
 		})
 	}
 }
+
+func TestNewKubernetesCommand_TemplateFormat(t *testing.T) {
+	cmd := NewKubernetesCommand(flag.NewGlobalFlagGroup())
+
+	require.NoError(t, cmd.Flags().Set("format", string(types.FormatTemplate)))
+	assert.Equal(t, string(types.FormatTemplate), cmd.Flags().Lookup("format").Value.String())
+}

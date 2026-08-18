@@ -224,10 +224,18 @@ trivy k8s --scanners=secret --report=summary
 trivy k8s --scanners=misconfig --report=summary
 ```
 
-The supported output formats are `table`, which is the default, and `json`.
+The supported scan report output formats are `table`, which is the default, `json`, and `template`.
 
 ```
 trivy k8s --format json -o results.json cluster
+```
+
+Template output receives the same flattened scan results as template output for other Trivy targets. The selected report mode controls which Kubernetes resources are included before their results are passed to the template. This allows existing templates that operate on Trivy scan results to be reused.
+
+For example, generate an HTML report with the bundled template:
+
+```sh
+trivy k8s --report all --format template --template "@contrib/html.tpl" -o report.html cluster
 ```
 
 <details>

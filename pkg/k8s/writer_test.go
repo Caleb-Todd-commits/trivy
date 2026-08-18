@@ -588,6 +588,58 @@ Severities: C=CRITICAL H=HIGH M=MEDIUM L=LOW U=UNKNOWN`,
 	}
 }
 
+func TestReportWrite_Template(t *testing.T) {
+	tests := []struct {
+		name       string
+		reportType string
+	}{
+		{
+			name:       "all report",
+			reportType: report.AllReport,
+		},
+		{
+			name:       "summary report",
+			reportType: report.SummaryReport,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			output := bytes.Buffer{}
+			input := report.Report{
+				ClusterName: "test",
+				Resources: []report.Resource{
+					{
+						Namespace: "default",
+						Kind:      "Deployment",
+						Name:      "app",
+						Results: types.Results{
+							{
+								Target: "alpine:3.21",
+								Vulnerabilities: []types.DetectedVulnerability{
+									{VulnerabilityID: "CVE-2025-0001"},
+								},
+							},
+						},
+					},
+				},
+			}
+			option := report.Option{
+				Format:     types.FormatTemplate,
+				Report:     tc.reportType,
+				Output:     &output,
+				Template:   `{{ appVersion }}:{{ range . }}{{ .Target }}:{{ range .Vulnerabilities }}{{ .VulnerabilityID }}{{ end }}{{ end }}`,
+				APIVersion: "dev",
+			}
+
+			err := Write(t.Context(), input, option)
+
+			require.NoError(t, err)
+			assert.Equal(t, "dev:alpine:3.21:CVE-2025-0001", output.String())
+		})
+	}
+}
+
 const ansi = "[\u001B\u009B][[\\]()#;?]*(?:(?:(?:[a-zA-Z\\d]*(?:;[a-zA-Z\\d]*)*)?\u0007)|(?:(?:\\d{1,4}(?:;\\d{0,4})*)?[\\dA-PRZcf-ntqry=><~]))"
 
 var ansiRegexp = regexp.MustCompile(ansi)

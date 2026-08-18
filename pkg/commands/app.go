@@ -1023,6 +1023,7 @@ func NewKubernetesCommand(globalFlags *flag.GlobalFlagGroup) *cobra.Command {
 	formatFlag.Values = xstrings.ToStringSlice([]types.Format{
 		types.FormatTable,
 		types.FormatJSON,
+		types.FormatTemplate,
 		types.FormatCycloneDX,
 	})
 	reportFlagGroup.Format = formatFlag

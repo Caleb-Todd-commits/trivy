@@ -30,6 +30,7 @@ type Option struct {
 	Format        types.Format
 	Report        string
 	Output        io.Writer
+	Template      string
 	Severities    []dbTypes.Severity
 	ColumnHeading []string
 	Scanners      types.Scanners

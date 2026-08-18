@@ -22,6 +22,14 @@ func Write(ctx context.Context, k8sreport report.Report, option report.Option) e
 			Report: option.Report,
 		}
 		return jwriter.Write(k8sreport)
+	case types.FormatTemplate:
+		writer := report.TemplateWriter{
+			Output:     option.Output,
+			Report:     option.Report,
+			Template:   option.Template,
+			AppVersion: option.APIVersion,
+		}
+		return writer.Write(ctx, k8sreport)
 	case types.FormatTable:
 		separatedReports := report.SeparateMisconfigReports(k8sreport, option.Scanners)
 
